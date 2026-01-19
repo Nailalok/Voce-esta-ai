@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Você está aí?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    body {
+      background: #f6f8fb;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      text-align: center;
+      width: 300px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 25px;
+      color: #222;
+    }
+
+    .button {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      font-size: 20px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(79,70,229,0.3);
+      transition: 0.2s;
+    }
+
+    .button:hover {
+      transform: scale(1.05);
+    }
+
+    .status {
+      margin-top: 20px;
+      color: #555;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <h1>Você está aí?</h1>
+    <button class="button" id="hereBtn">Estou aqui!</button>
+    <div class="status" id="status">Aguardando confirmação...</div>
+  </div>
+
+  <script>
+    let checkTimer = null;
+    let spamTimer = null;
+    let waitingNotificationClick = false;
+
+    const statusText = document.getElementById("status");
+    const hereBtn = document.getElementById("hereBtn");
+
+    // Pedir permissão para notificações
+    if ("Notification" in window) {
+      Notification.requestPermission();
+    }
+
+    function resetTimer() {
+      clearTimeout(checkTimer);
+      clearInterval(spamTimer);
+      waitingNotificationClick = false;
+
+      statusText.innerText = "Presença confirmada!";
+
+      // Reinicia contagem de 30s
+      checkTimer = setTimeout(sendCheckNotification, 30000);
+    }
+
+    hereBtn.addEventListener("click", () => {
+      resetTimer();
+    });
+
+    function sendCheckNotification() {
+      if (Notification.permission !== "granted") return;
+
+      statusText.innerText = "Sem resposta... enviando notificação.";
+
+      const notification = new Notification("Você está aí?", {
+        body: "Toque para confirmar que está presente.",
+        icon: "https://cdn-icons-png.flaticon.com/512/1827/1827392.png",
+        requireInteraction: true
+      });
+
+      waitingNotificationClick = true;
+
+      notification.onclick = () => {
+        notification.close();
+        resetTimer();
+      };
+
+      // Se não clicar em 6 segundos → começa spam
+      setTimeout(() => {
+        if (waitingNotificationClick) {
+          startSpamNotifications();
+        }
+      }, 6000);
+    }
+
+    function startSpamNotifications() {
+      statusText.innerText = "Sem resposta... começando spam 😡";
+
+      spamTimer = setInterval(() => {
+        const spam = new Notification("Você está aí???", {
+          body: "Estou preocupado! Confirme agora!",
+          icon: "https://cdn-icons-png.flaticon.com/512/595/595067.png"
+        });
+
+        spam.onclick = () => {
+          spam.close();
+          resetTimer();
+        };
+      }, 3000);
+    }
+
+    // Inicia automaticamente
+    resetTimer();
+  </script>
+
+</body>
+</html>
